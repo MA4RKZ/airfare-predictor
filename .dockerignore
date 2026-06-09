@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+notebooks/
+data/df_clean_500k_07.parquet
+data/temp_amostras/
+reports/figures/
+.env
+.DS_Store
+Thumbs.db

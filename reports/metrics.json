@@ -1,0 +1,27 @@
+{
+  "best_model": "XGBoost",
+  "best_mae": 147.1267,
+  "models": [
+    {
+      "MAE": 159.0826,
+      "RMSE": 244.3134,
+      "R2": 0.2873,
+      "MAPE": 57.581,
+      "model": "LinearRegression"
+    },
+    {
+      "MAE": 152.0427,
+      "RMSE": 243.6343,
+      "R2": 0.2913,
+      "MAPE": 49.3922,
+      "model": "RandomForest"
+    },
+    {
+      "MAE": 147.1267,
+      "RMSE": 232.9601,
+      "R2": 0.352,
+      "MAPE": 50.2047,
+      "model": "XGBoost"
+    }
+  ]
+}

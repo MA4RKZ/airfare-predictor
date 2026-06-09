@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+
+# Environment variables
+.env
+
+# Trained models
+models/*.joblib
+
+# Evaluation artifacts
+reports/figures/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Debug / temp
+_debug_cols.py
+
+# Zone.Identifier (Windows alternate data stream)
+*:Zone.Identifier
+
+# Large datasets - keep local only
+data/2024/
+data/2025/
+data/temp_amostras/
+data/*.parquet
+data/*.asc
+
+# Keep documentation inside data/
+!data/README.md
+!data/.gitkeep
