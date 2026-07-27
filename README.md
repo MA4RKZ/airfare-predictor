@@ -1,324 +1,443 @@
-# Airfare Predictor / FairFly
+<div align="center">
 
-Sistema inteligente de predição de preços de passagens aéreas e recomendação
-de janela de compra. Utiliza dados históricos de tarifas aéreas do
-Departamento de Transportes dos EUA (BTS/DB1B) para treinar modelos de
-regressão e disponibilizar estimativas de preço e conselhos de compra através
-de uma API FastAPI e interface Streamlit.
+# ✈️ FairFly — Airfare Predictor
 
-## Objetivo
+**Machine Learning system for airfare price estimation and purchase-window recommendation.**
 
-Auxiliar viajantes a decidir **quando comprar** passagens aéreas e **quanto
-esperar pagar**, comparando rotas, companhias e janelas de compra com base em
-dados históricos reais. O sistema também permite que cientistas de dados
-insiram novos dados e re-treinem os modelos para melhorar a acurácia.
+FairFly uses historical U.S. domestic airfare data from **BTS/DB1B** to estimate ticket prices and recommend the most suitable purchase window through a **FastAPI** backend and a **Streamlit** web interface.
 
-## Estrutura do Projeto
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-REST_API-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Web_App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![XGBoost](https://img.shields.io/badge/Model-XGBoost-F37626?style=for-the-badge)
+![Academic](https://img.shields.io/badge/Academic-TCC_UVA-0B4F71?style=for-the-badge)
 
+[Overview](#-overview) • [Demo](#-demo) • [Architecture](#-architecture) • [Quick Start](#-quick-start) • [API](#-api-reference) • [Results](#-model-results)
+
+</div>
+
+---
+
+## 📌 Overview
+
+**FairFly** is an academic Machine Learning project developed as a Computer Science Final Graduation Project (**TCC**) at **Universidade Veiga de Almeida — UVA**.
+
+The system addresses a common travel decision problem: **when should a user buy an airline ticket?**
+
+Airfare prices fluctuate due to dynamic pricing, seasonality, route demand, airline strategy, purchase timing and other market factors. FairFly does not provide real-time ticket quotes; instead, it uses historical airfare patterns to support decision-making through:
+
+- airfare price estimation;
+- comparison of purchase-window scenarios;
+- actionable recommendation for the best available purchase window;
+- REST API for programmatic access;
+- web interface for end-user interaction;
+- Docker-based execution for reproducibility.
+
+> ⚠️ FairFly is a decision-support system based on historical data. It does not guarantee future prices.
+
+---
+
+## 🖼️ Demo
+
+### Flight input form
+
+<p align="center">
+  <img src="docs/images/fairfly-flight-form.png" alt="FairFly flight form" width="760">
+</p>
+
+### Advanced configuration
+
+<p align="center">
+  <img src="docs/images/fairfly-advanced-settings.png" alt="FairFly advanced settings" width="760">
+</p>
+
+### Price estimation
+
+<p align="center">
+  <img src="docs/images/fairfly-price-estimate.png" alt="FairFly price estimate" width="760">
+</p>
+
+### Purchase-window recommendation
+
+<p align="center">
+  <img src="docs/images/fairfly-recommendation-history.png" alt="FairFly recommendation historical window" width="760">
+</p>
+
+<p align="center">
+  <img src="docs/images/fairfly-actionable-recommendation.png" alt="FairFly actionable recommendation" width="760">
+</p>
+
+---
+
+## ✨ Features
+
+- **Airfare price prediction** using supervised regression models.
+- **Purchase-window recommendation** based on historical price behavior.
+- **Actionable recommendation logic** that considers only windows still available before the flight date.
+- **Historical best-window comparison**, including cases where the historically best window has already passed.
+- **FastAPI backend** with `/health`, `/predict` and `/recommend` endpoints.
+- **Streamlit interface** for non-technical users.
+- **Docker Compose orchestration** for API + web app.
+- **Model evaluation reports** with MAE, RMSE, R² and MAPE.
+
+---
+
+## 🧠 How It Works
+
+FairFly receives flight information from the user and transforms it into the feature format expected by the trained Machine Learning pipeline.
+
+The system evaluates three purchase-window groups:
+
+| Code | Purchase window |
+|------|-----------------|
+| `21AP` | Up to 21 days before the flight |
+| `2290` | 22 to 90 days before the flight |
+| `91UP` | 91+ days before the flight |
+
+The recommendation engine compares estimated prices across windows and returns:
+
+1. the current purchase window;
+2. the estimated price for the current window;
+3. the historically best purchase window;
+4. whether that historical window is still available;
+5. the best actionable recommendation for the user.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U[User] --> S[Streamlit Web App]
+    S --> A[FastAPI REST API]
+    A --> P[Preprocessing Pipeline]
+    P --> M[XGBoost Model]
+    M --> R[Price Estimate]
+    A --> E[Recommendation Engine]
+    E --> S
 ```
+
+### Main components
+
+| Layer | Responsibility | Main files |
+|-------|----------------|------------|
+| Data & ML | Data loading, feature engineering, training and evaluation | `src/` |
+| API | Model serving and request validation | `api/main.py` |
+| UI | User form and recommendation visualization | `app/streamlit_app.py` |
+| Artifacts | Trained model, metrics and charts | `models/`, `reports/` |
+| Runtime | Containerized execution | `Dockerfile.*`, `docker-compose.yml` |
+
+---
+
+## 🧰 Tech Stack
+
+| Area | Tools |
+|------|-------|
+| Language | Python 3.12 |
+| Data | pandas, numpy, pyarrow |
+| Machine Learning | scikit-learn, XGBoost, joblib |
+| API | FastAPI, Uvicorn, Pydantic |
+| Frontend | Streamlit |
+| Visualization | matplotlib, seaborn |
+| Testing | pytest |
+| Containerization | Docker, Docker Compose |
+
+---
+
+## 📊 Dataset
+
+FairFly uses historical U.S. domestic airfare data from the **Bureau of Transportation Statistics (BTS)**, based on the **DB1B** airfare dataset.
+
+| Item | Description |
+|------|-------------|
+| Dataset | BTS/DB1B airfare data |
+| Scope | U.S. domestic flights |
+| Period used | 2025 sample used in the project |
+| Size | Approximately 451k records |
+| Target | `TotalAmt` — total ticket amount in USD |
+
+### Model features
+
+| Feature | Description | Type |
+|---------|-------------|------|
+| `RpMonth` | Report/issue month | Numeric |
+| `SchFlMo_1` | Flight month | Numeric |
+| `Apt_1` | Origin airport IATA code | Categorical |
+| `Apt_2` | Destination airport IATA code | Categorical |
+| `CityMktID_1` | Origin market ID | Categorical |
+| `CityMktID_2` | Destination market ID | Categorical |
+| `CouponSeg` | Number of flight segments | Numeric |
+| `MktCarrier_1` | Airline carrier IATA code | Categorical |
+| `PurWinGrp` | Purchase-window group | Categorical |
+
+---
+
+## 📈 Model Results
+
+Three supervised regression models were trained and compared: **Linear Regression**, **Random Forest** and **XGBoost**.
+
+| Model | MAE ↓ | RMSE ↓ | R² ↑ | MAPE ↓ |
+|-------|------:|-------:|-----:|-------:|
+| Linear Regression | 159.08 | 244.31 | 0.2873 | 57.58% |
+| Random Forest | 152.04 | 243.63 | 0.2913 | 49.39% |
+| **XGBoost** | **147.13** | **232.96** | **0.3520** | 50.20% |
+
+**Selected model:** XGBoost, due to the lowest MAE and RMSE among the evaluated models.
+
+> The R² score indicates that the model captures part of the historical price variation, but airfare pricing is affected by several external factors not present in the dataset. For this reason, FairFly should be interpreted as a decision-support tool rather than an exact price oracle.
+
+---
+
+## 📁 Project Structure
+
+```text
 airfare-predictor/
-├── data/
-│   └── df_2025_clean.parquet      ← dataset limpo (~451k registros)
-├── notebooks/
-│   └── 01_EDA.ipynb               ← análise exploratória (não usado em produção)
-├── src/
-│   ├── config.py                  ← constantes e caminhos (pathlib relativo)
-│   ├── data.py                    ← carregamento do dataset com validação
-│   ├── features.py                ← ColumnTransformer (OneHotEncoder + StandardScaler)
-│   ├── train.py                   ← treinamento de LR, RF, XGBoost + seleção do melhor
-│   ├── evaluate.py                ← métricas, 4 gráficos diagnósticos, relatório
-│   └── recommend.py               ← predição de preço e recomendação de janela
 ├── api/
-│   └── main.py                    ← FastAPI (3 endpoints)
+│   └── main.py
 ├── app/
-│   └── streamlit_app.py           ← interface web Streamlit
+│   ├── __init__.py
+│   ├── city_mapping.py
+│   └── streamlit_app.py
+├── data/
+│   └── README.md
+├── docs/
+│   └── images/
 ├── models/
-│   ├── model.joblib               ← pipeline completo do melhor modelo treinado
 │   └── .gitkeep
+├── notebooks/
+│   └── 01_EDA.ipynb
 ├── reports/
-│   ├── metrics.json               ← métricas dos 3 modelos
-│   ├── leaderboard.csv            ← tabela comparativa
-│   ├── evaluation_summary.md      ← relatório detalhado
-│   └── figures/                   ← 4 gráficos diagnósticos (PNG)
+│   ├── evaluation_summary.md
+│   ├── leaderboard.csv
+│   ├── metrics.json
+│   └── figures/
+├── scripts/
+│   ├── generate_algorithm_comparison_figure.py
+│   ├── generate_feature_importance_figure.py
+│   └── generate_leaderboard_figure.py
+├── src/
+│   ├── config.py
+│   ├── data.py
+│   ├── evaluate.py
+│   ├── features.py
+│   ├── recommend.py
+│   └── train.py
 ├── tests/
-│   └── test_smoke.py              ← 14 testes de fumaça (imports + arquivos)
-├── Dockerfile.api                 ← container do FastAPI
-├── Dockerfile.app                 ← container do Streamlit
-├── docker-compose.yml             ← orquestração dos dois serviços
-├── .dockerignore                  ← exclusões para build Docker
-├── requirements.txt               ← dependências fixadas
-├── .env.example                   ← template de variáveis de ambiente
-├── .gitignore
-├── AGENTS.md                      ← instruções para agentes de IA
+│   └── test_smoke.py
+├── Dockerfile.api
+├── Dockerfile.app
+├── docker-compose.yml
+├── requirements.txt
 └── README.md
 ```
 
-## Stack Tecnológica
+---
 
-| Camada      | Tecnologia                              |
-|-------------|-----------------------------------------|
-| Linguagem   | Python 3.12                             |
-| ML          | scikit-learn, XGBoost                   |
-| API         | FastAPI + uvicorn                       |
-| UI          | Streamlit                               |
-| Dados       | pandas, numpy, pyarrow                  |
-| Container   | Docker, docker-compose                  |
-| Testes      | pytest                                  |
+## 🚀 Quick Start
 
-## Features
+### Prerequisites
 
-| Feature       | Descrição                              | Tipo        |
-|---------------|----------------------------------------|-------------|
-| RpMonth       | Mês do relatório/emissão (1–12)        | Numérico    |
-| SchFlMo_1     | Mês do voo (1–12)                      | Numérico    |
-| Apt_1         | Aeroporto de origem (código IATA)      | Categórico  |
-| Apt_2         | Aeroporto de destino (código IATA)     | Categórico  |
-| CityMktID_1   | ID do mercado de origem                | Categórico  |
-| CityMktID_2   | ID do mercado de destino               | Categórico  |
-| CouponSeg     | Número de segmentos do voo             | Numérico    |
-| MktCarrier_1  | Companhia aérea (código IATA)          | Categórico  |
-| PurWinGrp     | Grupo de janela de compra              | Categórico  |
+- Docker Desktop
+- Docker Compose
+- Git
 
-**Target**: TotalAmt (preço da passagem em USD)
+Before running the application, make sure the following local artifacts exist:
 
-### Valores de PurWinGrp
+```text
+data/df_2025_clean.parquet
+models/model.joblib
+```
 
-| Código | Descrição              |
-|--------|------------------------|
-| 21AP   | 21 dias (advance purchase) |
-| 2290   | 22–90 dias             |
-| 91UP   | 91+ dias               |
+Large datasets and trained model artifacts are not necessarily versioned in Git. If they are missing, place them in the paths above or train the model locally.
 
-## Setup Local
-
-### Pré-requisitos
-
-- Python 3.12+
-- pip
-
-### 1. Clonar e entrar no diretório
+### Run with Docker Compose
 
 ```bash
-git clone <repo-url> airfare-predictor
+git clone https://github.com/MA4RKZ/airfare-predictor.git
 cd airfare-predictor
-```
-
-### 2. Criar e ativar ambiente virtual
-
-**Linux/macOS:**
-```bash
-python -m venv .venv
-source .venv/bin/activate
-```
-
-**Windows (PowerShell):**
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Instalar dependências
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Treinar o modelo
-
-```bash
-python -m src.train
-```
-
-O script:
-1. Carrega o dataset (`data/df_2025_clean.parquet`)
-2. Separa features (X) e target (y)
-3. Divide em treino (80%) e teste (20%)
-4. Constrói um pré-processador (OneHotEncoder + StandardScaler)
-5. Treina **LinearRegression**, **RandomForest** (100 árvores) e **XGBoost** (300 árvores, lr=0.05)
-6. Seleciona o melhor modelo por **menor MAE**
-7. Salva em `models/model.joblib`, métricas em `reports/metrics.json` e `reports/leaderboard.csv`
-
-### 5. Avaliar o modelo
-
-```bash
-python -m src.evaluate
-```
-
-Gera 4 gráficos em `reports/figures/` e um relatório em `reports/evaluation_summary.md`.
-
-### 6. Iniciar a API
-
-```bash
-uvicorn api.main:app --host 0.0.0.0 --port 8000
-```
-
-Endpoints:
-
-| Método | Rota          | Descrição                     |
-|--------|---------------|-------------------------------|
-| GET    | `/health`     | Verifica status e modelo      |
-| POST   | `/predict`    | Estima preço da passagem      |
-| POST   | `/recommend`  | Recomenda melhor janela       |
-
-Testar com curl:
-
-```bash
-# Health check
-curl http://localhost:8000/health
-
-# Predict
-curl -X POST http://localhost:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{
-    "RpMonth": 6,
-    "SchFlMo_1": 7,
-    "Apt_1": "JFK",
-    "Apt_2": "LAX",
-    "CityMktID_1": 31703,
-    "CityMktID_2": 32575,
-    "CouponSeg": 1,
-    "MktCarrier_1": "AA",
-    "PurWinGrp": "21AP"
-  }'
-
-# Recommend
-curl -X POST http://localhost:8000/recommend \
-  -H "Content-Type: application/json" \
-  -d '{
-    "RpMonth": 6,
-    "SchFlMo_1": 7,
-    "Apt_1": "JFK",
-    "Apt_2": "LAX",
-    "CityMktID_1": 31703,
-    "CityMktID_2": 32575,
-    "CouponSeg": 1,
-    "MktCarrier_1": "AA",
-    "PurWinGrp": "21AP"
-  }'
-```
-
-### 7. Iniciar o Streamlit
-
-Em outro terminal:
-
-```bash
-streamlit run app/streamlit_app.py
-```
-
-Acessar http://localhost:8501.
-
-### 8. Executar testes
-
-```bash
-python -m pytest tests/test_smoke.py -v
-```
-
-## Docker
-
-Os arquivos `Dockerfile.api`, `Dockerfile.app`, `docker-compose.yml` e
-`.dockerignore` foram criados e estão prontos para uso.
-
-### Comando esperado
-
-```bash
 docker compose up --build
 ```
 
-| Serviço | URL                      | Descrição                |
-|---------|--------------------------|--------------------------|
-| api     | http://localhost:8000     | API FastAPI              |
-| app     | http://localhost:8501     | Interface Streamlit      |
+After the containers start:
 
-O serviço `api` carrega o modelo de `models/model.joblib` na inicialização.
-O serviço `app` conecta-se à API via `API_URL=http://api:8000`.
+| Service | URL |
+|---------|-----|
+| Streamlit app | http://localhost:8501 |
+| FastAPI docs | http://localhost:8000/docs |
+| API health check | http://localhost:8000/health |
 
-O diretório `models/` é montado como volume somente-leitura, permitindo
-substituir `model.joblib` sem reconstruir a imagem.
-
-### Status da validação
-
-**Pendente** — o Docker não pôde ser testado neste ambiente porque o Docker
-Desktop não está disponível na distribuição WSL atual. Para validar em
-Windows:
-
-1. Abrir o Docker Desktop.
-2. Ir em **Settings → Resources → WSL Integration**.
-3. Ativar a integração para a distribuição Ubuntu.
-4. Aplicar e reiniciar o Docker Desktop.
-5. Executar `docker compose up --build` no diretório do projeto.
-
-Após a validação, o status poderá ser atualizado para "validado".
-
-### Parar
+To stop the services:
 
 ```bash
 docker compose down
 ```
 
-## Desempenho do Modelo (XGBoost)
+---
 
-| Métrica | Valor |
-|---------|-------|
-| MAE     | ~$147 |
-| RMSE    | ~$233 |
-| R²      | ~0.35 |
-| MAPE    | ~50%  |
+## 🧪 Local Development
 
-Resultados variam conforme a divisão treino/teste. Consulte
-`reports/evaluation_summary.md` para a execução mais recente.
+### 1. Create a virtual environment
 
-## Limitações
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
 
-1. **Cobertura temporal**: O dataset contém apenas dados de 2025. Variações
-   sazonais ou tendências anuais podem não generalizar para 2026+.
+On Windows PowerShell:
 
-2. **Abrangência de features**: Não inclui variáveis econômicas externas
-   (preço de combustível, câmbio, inflação) ou sinais de demanda em tempo
-   real.
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-3. **Amostragem**: BTS/DB1B é uma amostra de 10% dos bilhetes domésticos
-   dos EUA. Rotas ou companhias pouco frequentes podem estar
-   sub-representadas.
+### 2. Install dependencies
 
-4. **Eventos em tempo real**: O modelo não captura greves, desastres
-   naturais, liquidações relâmpago ou outros eventos que distorcem preços
-   temporariamente.
+```bash
+pip install -r requirements.txt
+```
 
-5. **Cardinalidade categórica**: Combinações raras de aeroporto/companhia
-   são agrupadas como "infrequentes" pelo pré-processador, o que pode
-   reduzir a acurácia em rotas de baixa frequência.
+### 3. Train the model
 
-6. **Apenas mercado doméstico dos EUA**: Os dados DB1B cobrem exclusivamente
-   voos domésticos americanos. Não há suporte para rotas internacionais.
+```bash
+python -m src.train
+```
 
-7. **Predição pontual**: O modelo retorna uma estimativa pontual com
-   intervalo de confiança baseado no resíduo do teste, não uma distribuição
-   de probabilidade completa.
+The training script:
 
-## Próximos Passos
+1. loads `data/df_2025_clean.parquet`;
+2. builds the feature matrix and target vector;
+3. splits the dataset into training and test sets;
+4. applies preprocessing with `ColumnTransformer`;
+5. trains Linear Regression, Random Forest and XGBoost;
+6. selects the best model by lowest MAE;
+7. saves model and report artifacts.
 
-- [ ] Adicionar mais fontes de dados (preço de combustível, feriados,
-      eventos sazonais)
-- [ ] Implementar features de temporalidade (dia da semana, semana do ano)
-- [ ] Experimentar modelos mais avançados (LightGBM, redes neurais)
-- [ ] Adicionar cache de predições para rotas frequentes
-- [ ] CI/CD com GitHub Actions (lint, testes, build Docker)
-- [ ] Deploy em nuvem (Render, Railway, ou AWS ECS)
-- [ ] Monitoramento de deriva de dados (data drift) e desempenho (model
-      decay)
-- [ ] Interface multilíngue (inglês + português)
-- [ ] Autenticação na API (API key ou JWT)
+### 4. Evaluate the model
 
-## Contexto Acadêmico
+```bash
+python -m src.evaluate
+```
 
-Projeto de Trabalho de Conclusão de Curso (TCC) em Ciência da Computação,
-demonstrando o ciclo completo de design de um sistema de ML — da ingestão
-de dados e treinamento de modelos à implantação de API e interface de
-usuário, com containerização Docker.
+### 5. Run the API
 
-**Fonte dos dados**: U.S. Department of Transportation — Bureau of
-Transportation Statistics (BTS) DB1B Market data.
+```bash
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+```
 
-## Licença
+### 6. Run the Streamlit app
 
-Projeto acadêmico — TCC Ciência da Computação.
+In another terminal:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+### 7. Run tests
+
+```bash
+python -m pytest tests/test_smoke.py -v
+```
+
+---
+
+## 🔌 API Reference
+
+### `GET /health`
+
+Checks if the API is running and whether the model is loaded.
+
+```bash
+curl http://localhost:8000/health
+```
+
+### `POST /predict`
+
+Returns the estimated ticket price for one itinerary scenario.
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "RpMonth": 7,
+    "SchFlMo_1": 9,
+    "Apt_1": "JFK",
+    "Apt_2": "LAX",
+    "CityMktID_1": 31703,
+    "CityMktID_2": 32575,
+    "CouponSeg": 1,
+    "MktCarrier_1": "AA",
+    "PurWinGrp": "2290"
+  }'
+```
+
+Example response:
+
+```json
+{
+  "estimated_price": 436.98,
+  "currency": "USD",
+  "note": "Historical estimate based on BTS/DB1C data."
+}
+```
+
+### `POST /recommend`
+
+Compares purchase-window scenarios and returns a recommendation.
+
+```bash
+curl -X POST http://localhost:8000/recommend \
+  -H "Content-Type: application/json" \
+  -d '{
+    "RpMonth": 7,
+    "SchFlMo_1": 9,
+    "Apt_1": "JFK",
+    "Apt_2": "LAX",
+    "CityMktID_1": 31703,
+    "CityMktID_2": 32575,
+    "CouponSeg": 1,
+    "MktCarrier_1": "AA",
+    "PurWinGrp": "2290"
+  }'
+```
+
+---
+
+## ⚠️ Limitations
+
+- The model is based on historical BTS/DB1B data and does not use real-time prices.
+- The dataset does not include current demand, seat availability, promotions or competitor pricing.
+- The current scope is limited to U.S. domestic flights.
+- Rare route or airline combinations may have lower predictive accuracy.
+- The predicted value is an estimate, not a guaranteed future ticket price.
+- The model is better suited for comparative decision support than exact price forecasting.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Add multiple years of airfare data.
+- [ ] Include external variables such as holidays, events and fuel prices.
+- [ ] Integrate real-time airfare APIs.
+- [ ] Improve hyperparameter optimization.
+- [ ] Add confidence intervals directly to the web interface.
+- [ ] Deploy the application to a cloud provider.
+- [ ] Add CI/CD with automated tests and Docker build validation.
+- [ ] Add multilingual interface support.
+
+---
+
+## 🎓 Academic Context
+
+This project was developed as a **Computer Science Final Graduation Project** at **Universidade Veiga de Almeida — UVA**.
+
+**Author:** Gabriel Marques Barçante Pires  
+**Advisor:** Prof. Me. Denis Gonçalves Cople  
+**Year:** 2026
+
+---
+
+## 📄 License
+
+Academic project developed for educational purposes.
+
